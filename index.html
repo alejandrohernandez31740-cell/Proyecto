@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psico-agenda</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <h1>Psico-agenda</h1>
+                </div>
+                <nav class="nav-tabs">
+                    <button class="nav-tab active" data-tab="patients">
+                        <i class="fas fa-users"></i>
+                        Pacientes
+                    </button>
+                    <button class="nav-tab" data-tab="appointments">
+                        <i class="fas fa-calendar-check"></i>
+                        Agendar Citas
+                    </button>
+                    <button class="nav-tab" data-tab="sessions">
+                        <i class="fas fa-calendar-alt"></i>
+                        Sesiones
+                    </button>
+                    <button class="nav-tab" data-tab="notes">
+                        <i class="fas fa-sticky-note"></i>
+                        Notas del Paciente
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Patients Tab -->
+            <div class="tab-content active" id="patients">
+                <div class="content-header">
+                    <h2>Gestión de Pacientes</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-success" id="exportExcelBtn">
+                            <i class="fas fa-file-excel"></i>
+                            Exportar Excel
+                        </button>
+                        <button class="btn btn-primary" id="exportWordBtn">
+                            <i class="fas fa-file-word"></i>
+                            Exportar Word
+                        </button>
+                        <button class="btn btn-primary" id="addPatientBtn">
+                            <i class="fas fa-plus"></i>
+                            Nuevo Paciente
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="patientSearch" placeholder="Buscar pacientes...">
+                </div>
+
+                <div class="patients-grid" id="patientsGrid">
+                    <!-- Patients will be dynamically loaded here -->
+                </div>
+            </div>
+
+            <!-- Appointments Tab -->
+            <div class="tab-content" id="appointments">
+                <div class="content-header">
+                    <h2>Agendar Citas</h2>
+                    <button class="btn btn-primary" id="addAppointmentBtn">
+                        <i class="fas fa-plus"></i>
+                        Nueva Cita
+                    </button>
+                </div>
+
+                <div class="appointments-container">
+                    <div class="calendar-section">
+                        <div class="calendar-header">
+                            <button class="btn btn-secondary" id="prevMonth">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <h3 id="currentMonth"></h3>
+                            <button class="btn btn-secondary" id="nextMonth">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        <div class="calendar-grid" id="calendarGrid">
+                            <!-- Calendar will be dynamically generated -->
+                        </div>
+                    </div>
+                    
+                    <div class="appointments-list">
+                        <h4>Próximas Citas</h4>
+                        <div class="appointments-list-content" id="appointmentsList">
+                            <!-- Appointments will be dynamically loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sessions Tab -->
+            <div class="tab-content" id="sessions">
+                <div class="content-header">
+                    <h2>Gestión de Sesiones</h2>
+                    <button class="btn btn-primary" id="addSessionBtn">
+                        <i class="fas fa-plus"></i>
+                        Nueva Sesión
+                    </button>
+                </div>
+
+                <div class="sessions-list" id="sessionsList">
+                    <!-- Sessions will be dynamically loaded here -->
+                </div>
+            </div>
+
+            <!-- ===========================================
+                 SECCIÓN: NOTAS DEL PACIENTE
+            =========================================== -->
+            <div class="tab-content" id="notes">
+                <div class="content-header">
+                    <h2>Notas del Paciente</h2>
+                    <button class="btn btn-primary" id="addNoteBtn">
+                        <i class="fas fa-plus"></i>
+                        Nueva Nota
+                    </button>
+                </div>
+
+                <div class="notes-list" id="notesList">
+                    <!-- Notes will be dynamically loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Patient Modal -->
+    <div class="modal" id="patientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="patientModalTitle">Nuevo Paciente</h3>
+                <button class="close-btn" id="closePatientModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="patientForm">
+                <div class="form-group">
+                    <label for="patientName">Nombre Completo</label>
+                    <input type="text" id="patientName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patientAge">Edad</label>
+                        <input type="number" id="patientAge" min="1" max="120">
+                    </div>
+                    <div class="form-group">
+                        <label for="patientGender">Género</label>
+                        <select id="patientGender">
+                            <option value="">Seleccionar</option>
+                            <option value="masculino">Masculino</option>
+                            <option value="femenino">Femenino</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="patientPhone">Teléfono</label>
+                    <input type="tel" id="patientPhone">
+                </div>
+                <div class="form-group">
+                    <label for="patientEmail">Email</label>
+                    <input type="email" id="patientEmail">
+                </div>
+                <div class="form-group">
+                    <label for="patientReason">Motivo de Consulta</label>
+                    <select id="patientReason" required>
+                        <option value="">Seleccionar motivo</option>
+                        <option value="ansiedad">Ansiedad</option>
+                        <option value="depresion">Depresión</option>
+                        <option value="estres">Estrés</option>
+                        <option value="problemas_pareja">Problemas de pareja</option>
+                        <option value="problemas_familiares">Problemas familiares</option>
+                        <option value="autoestima">Autoestima</option>
+                        <option value="duelo">Proceso de duelo</option>
+                        <option value="trauma">Trauma</option>
+                        <option value="fobias">Fobias</option>
+                        <option value="adicciones">Adicciones</option>
+                        <option value="trastorno_alimentario">Trastorno alimentario</option>
+                        <option value="problemas_sociales">Problemas sociales</option>
+                        <option value="crisis_existencial">Crisis existencial</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelPatient">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div class="modal" id="appointmentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="appointmentModalTitle">Nueva Cita</h3>
+                <button class="close-btn" id="closeAppointmentModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="appointmentForm">
+                <div class="form-group">
+                    <label for="appointmentPatient">Paciente</label>
+                    <select id="appointmentPatient" required>
+                        <option value="">Seleccionar paciente</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="appointmentDate">Fecha</label>
+                        <input type="date" id="appointmentDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentTime">Hora</label>
+                        <input type="time" id="appointmentTime" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="appointmentDuration">Duración (minutos)</label>
+                        <select id="appointmentDuration">
+                            <option value="30">30 minutos</option>
+                            <option value="45">45 minutos</option>
+                            <option value="60" selected>60 minutos</option>
+                            <option value="90">90 minutos</option>
+                            <option value="120">120 minutos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentType">Tipo de Cita</label>
+                        <select id="appointmentType">
+                            <option value="consulta_individual">Consulta Individual</option>
+                            <option value="consulta_pareja">Consulta de Pareja</option>
+                            <option value="evaluacion_individual">Evaluación Individual</option>
+                            <option value="evaluacion_pareja">Evaluación de Pareja</option>
+                            <option value="terapia_individual">Terapia Individual</option>
+                            <option value="terapia_pareja">Terapia de Pareja</option>
+                            <option value="emergencia">Emergencia</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="appointmentNotes">Notas de la Cita</label>
+                    <textarea id="appointmentNotes" rows="3" placeholder="Observaciones especiales, recordatorios..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelAppointment">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Agendar Cita</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Session Modal -->
+    <div class="modal" id="sessionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="sessionModalTitle">Nueva Sesión</h3>
+                <button class="close-btn" id="closeSessionModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="sessionForm">
+                <div class="form-group">
+                    <label for="sessionPatient">Paciente</label>
+                    <select id="sessionPatient" required>
+                        <option value="">Seleccionar paciente</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sessionDate">Fecha</label>
+                        <input type="date" id="sessionDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sessionTime">Hora</label>
+                        <input type="time" id="sessionTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="sessionType">Tipo de Sesión</label>
+                    <select id="sessionType">
+                        <option value="pareja">Pareja</option>
+                        <option value="familiar">Familiar</option>
+                        <option value="grupal">Grupal</option>
+                        <option value="terapia_grupal">Terapia Grupal</option>
+                        <option value="taller">Taller</option>
+                        <option value="seminario">Seminario</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sessionDuration">Duración (minutos)</label>
+                    <input type="number" id="sessionDuration" min="30" max="180" value="60">
+                </div>
+                <div class="form-group">
+                    <label for="sessionAttendees">Lista de Asistentes (nombres separados por comas)</label>
+                    <input type="text" id="sessionAttendees" placeholder="Ej: María García, Juan García, Ana García">
+                </div>
+                <div class="form-group">
+                    <label for="sessionNotes">Notas de la Sesión</label>
+                    <textarea id="sessionNotes" rows="4"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelSession">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div class="modal" id="noteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="noteModalTitle">Nueva Nota</h3>
+                <button class="close-btn" id="closeNoteModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="noteForm">
+                <div class="form-group">
+                    <label for="notePatient">Paciente</label>
+                    <select id="notePatient" required>
+                        <option value="">Seleccionar paciente</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="noteTitle">Título</label>
+                    <input type="text" id="noteTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="noteContent">Contenido</label>
+                    <textarea id="noteContent" rows="6" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="notePriority">Prioridad</label>
+                    <select id="notePriority">
+                        <option value="baja">Baja</option>
+                        <option value="media">Media</option>
+                        <option value="alta">Alta</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelNote">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Librerías para exportación -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    
+    <script src="script.js"></script>
+</body>
+</html>
