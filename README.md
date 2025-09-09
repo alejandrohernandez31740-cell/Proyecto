@@ -145,15 +145,6 @@ Edita las variables CSS en `styles.css`:
 - **Edge** 79+
 - **Móviles** iOS 12+ y Android 8+
 
-## 🚀 Próximas Mejoras
-
-- [ ] Exportación de datos a PDF
-- [ ] Sistema de respaldos automáticos
-- [ ] Gráficos y estadísticas
-- [ ] Recordatorios de citas
-- [ ] Integración con calendarios
-- [ ] Modo oscuro
-- [ ] Multiidioma
 
 ## 📞 Soporte
 
